@@ -1,17 +1,17 @@
-# Step 1: Use Java 21 base image
-FROM eclipse-temurin:21-jdk-alpine
+# Stage 1 : Build
+FROM maven:3.9.9-eclipse-temurin-21 AS build
 
-# Step 2: Set working directory
 WORKDIR /app
-
-# Step 3: Copy project files
 COPY . .
 
-# Step 4: Build the application
-RUN ./mvnw clean package -DskipTests
+RUN mvn clean package -DskipTests
 
-# Step 5: Run the jar file
-CMD ["java", "-jar", "target/emp-jpa-0.0.1-SNAPSHOT.jar"]
+# Stage 2 : Run
+FROM eclipse-temurin:21-jdk-alpine
 
-# Step 6: Expose port
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+
 EXPOSE 8080
+
+ENTRYPOINT ["java","-jar","app.jar"]
